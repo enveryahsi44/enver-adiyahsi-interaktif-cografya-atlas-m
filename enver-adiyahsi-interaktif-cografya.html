@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enver Adiyahsi Interaktif Cografya Atlasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <style>
+:root {
+  --bg: #06141b;
+  --panel: rgba(5, 19, 28, 0.84);
+  --panel-strong: rgba(7, 22, 32, 0.96);
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #eaf6f8;
+  --muted: #9ebac0;
+  --accent: #ffb703;
+  --accent-2: #7bd389;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: "Outfit", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(50, 130, 184, 0.2), transparent 26%),
+    radial-gradient(circle at bottom right, rgba(123, 211, 137, 0.12), transparent 24%),
+    linear-gradient(135deg, #021018 0%, #082535 40%, #051118 100%);
+  color: var(--text);
+}
+
+body {
+  overflow: hidden;
+}
+
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    linear-gradient(180deg, rgba(2, 9, 14, 0.82), rgba(2, 9, 14, 0.94)),
+    radial-gradient(circle at top, rgba(0, 180, 216, 0.16), transparent 28%);
+  backdrop-filter: blur(14px);
+}
+
+.auth-gate.hidden {
+  display: none;
+}
+
+.auth-card {
+  width: min(420px, 100%);
+  padding: 28px;
+  border-radius: 28px;
+  background: rgba(5, 18, 27, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.auth-card h2 {
+  margin: 10px 0 12px;
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+
+.auth-text {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: flex;
+  gap: 10px;
+}
+
+.auth-input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+}
+
+.auth-input:focus {
+  outline: 2px solid rgba(255, 183, 3, 0.35);
+  border-color: rgba(255, 183, 3, 0.35);
+}
+
+.auth-button {
+  border: 0;
+  border-radius: 16px;
+  padding: 0 18px;
+  background: linear-gradient(135deg, #ffb703, #fb8500);
+  color: #08121a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-error {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: #ffb4a2;
+  font-size: 0.9rem;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  height: 100vh;
+}
+
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 28px 22px 22px;
+  background: linear-gradient(180deg, rgba(3, 17, 26, 0.98), rgba(3, 14, 20, 0.92));
+  border-right: 1px solid var(--line);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  z-index: 5;
+}
+
+.brand-block h1 {
+  margin: 8px 0 12px;
+  font-size: 2.2rem;
+  line-height: 0.95;
+}
+
+.eyebrow,
+.overlay-kicker,
+.hero-stat-label {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.lede,
+.section-description,
+.legend-card p,
+.map-overlay p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-title-row h2,
+.legend-card h3,
+.map-overlay h2 {
+  margin: 0;
+}
+
+.badge {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 183, 3, 0.14);
+  color: #ffd77d;
+  font-size: 0.82rem;
+  border: 1px solid rgba(255, 183, 3, 0.24);
+}
+
+.item-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.item-button {
+  width: 100%;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  border-radius: 18px;
+  padding: 14px 14px 14px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.item-button:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.item-button.active {
+  background: linear-gradient(135deg, rgba(255, 183, 3, 0.18), rgba(42, 157, 143, 0.18));
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.22);
+}
+
+.item-name {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.color-chip {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-footer {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.legend-card {
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.legend-card h3 {
+  font-size: 0.96rem;
+}
+
+.legend-card p {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.map-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(5, 22, 31, 0.92), rgba(5, 22, 31, 0.76));
+  backdrop-filter: blur(18px);
+  z-index: 4;
+}
+
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tab-button {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 500;
+  transition:
+    background 180ms ease,
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.tab-button:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tab-button.active {
+  background: linear-gradient(135deg, rgba(255, 183, 3, 0.24), rgba(42, 157, 143, 0.2));
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.hero-stat {
+  min-width: 220px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hero-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.12rem;
+}
+
+.hero-stat-meta,
+.overlay-detail {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.map-panel {
+  position: relative;
+  flex: 1;
+}
+
+.map-country-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 450;
+  transform: translate(-50%, -50%);
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: rgba(4, 13, 20, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+}
+
+.map-overlay {
+  position: absolute;
+  z-index: 500;
+  max-width: 360px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: rgba(6, 18, 26, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.map-overlay.top-left {
+  top: 20px;
+  left: 20px;
+  max-width: fit-content;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: rgba(6, 18, 26, 0.58);
+}
+
+.map-overlay.bottom-right {
+  right: 20px;
+  bottom: 20px;
+  max-width: 300px;
+}
+
+.overlay-mini span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.overlay-mini strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1rem;
+}
+
+.compact-kicker {
+  display: block;
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+}
+
+.route-node {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.08);
+}
+
+.route-label {
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(4, 13, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f7fbfc;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.route-label-line {
+  font-size: 0.92rem;
+}
+
+.route-label-endpoint {
+  font-size: 0.82rem;
+  color: #ffe29a;
+}
+
+.leaflet-control-zoom {
+  border: 0;
+}
+
+.leaflet-control-zoom a {
+  background: rgba(6, 18, 26, 0.84);
+  color: var(--text);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: rgba(6, 18, 26, 0.94);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.leaflet-popup-content {
+  margin: 14px 16px;
+  max-width: 250px;
+}
+
+.info-popup h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.popup-media {
+  margin: 0 0 10px;
+}
+
+.popup-media img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.popup-media figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.info-popup p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 0.88rem;
+}
+
+.popup-links {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.popup-link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.popup-link-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.popup-link-card strong {
+  font-size: 0.86rem;
+}
+
+.popup-link-kind {
+  color: #ffd77d;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pulse-marker {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+.pulse-core,
+.pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+.pulse-core {
+  z-index: 2;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+}
+
+.pulse-ring {
+  z-index: 1;
+  animation: pulse 2.2s ease-out infinite;
+  opacity: 0.85;
+}
+
+.pulse-ring.delay {
+  animation-delay: 1.1s;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.6);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1120px) {
+  body {
+    overflow: auto;
+  }
+
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .map-stage {
+    min-height: 72vh;
+  }
+}
+
+@media (max-width: 720px) {
+  .sidebar,
+  .topbar {
+    padding: 16px;
+  }
+
+  .brand-block h1 {
+    font-size: 1.8rem;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hero-stat {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .map-overlay {
+    position: static;
+    max-width: none;
+    margin: 16px;
+  }
+
+  .map-country-label {
+    top: auto;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1rem;
+    letter-spacing: 0.18em;
+    padding: 8px 14px;
+  }
+
+  .map-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #map {
+    min-height: 62vh;
+  }
+}
+
+.tabs-shell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tab-row {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+
+.tab-row::-webkit-scrollbar {
+  height: 8px;
+}
+
+.tab-row::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.tab-button {
+  flex: 0 0 auto;
+}
+
+.tab-scroll-btn {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.tab-scroll-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.auth-gate {
+  display: none !important;
+}
+
+@media (max-width: 1120px) {
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tabs-shell {
+    width: 100%;
+  }
+}
+    </style>
+  </head>
+  <body>
+    <div id="authGate" class="auth-gate hidden" aria-hidden="true">
+      <form id="authForm">
+        <input id="passwordInput" type="password" />
+        <button type="submit">Giris</button>
+      </form>
+      <p id="authError"></p>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <p class="eyebrow">Enver Adiyahsi Sunar</p>
+          <h1>Enver Adiyahsi Interaktif Cografya Atlasi</h1>
+          <p class="lede">
+            TURKIYE'nin ekonomik faaliyetlerini, madenlerini, boru hatlarini, dis ticaret odaklarini ve UNESCO alanlarini uydu haritasi uzerinde kesfet.
+          </p>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-title-row">
+            <h2 id="activeCategoryTitle">Tarim</h2>
+            <span id="itemCountBadge" class="badge">0 oge</span>
+          </div>
+          <p id="activeCategoryDescription" class="section-description"></p>
+        </div>
+
+        <div id="itemList" class="item-list" aria-live="polite"></div>
+
+        <div class="sidebar-footer">
+          <div class="legend-card">
+            <h3>Harita Kullanimi</h3>
+            <p>
+              Ustteki kategori seridi saga sola kaydirilabilir. Soldan bir oge sectiginde harita ilgili sehirlere, rotalara ve ulkelere otomatik odaklanir.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="map-stage">
+        <header class="topbar">
+          <div class="tabs-shell">
+            <button id="tabsPrev" class="tab-scroll-btn" type="button" aria-label="Sola kaydir">&#10094;</button>
+            <div id="categoryTabs" class="tab-row" role="tablist"></div>
+            <button id="tabsNext" class="tab-scroll-btn" type="button" aria-label="Saga kaydir">&#10095;</button>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Aktif katman</span>
+            <strong id="activeItemName">Bugday Uretimi</strong>
+            <p id="activeItemMeta" class="hero-stat-meta"></p>
+          </div>
+        </header>
+
+        <section class="map-panel">
+          <div class="map-overlay top-left">
+            <span class="overlay-kicker compact-kicker">Harita</span>
+          </div>
+
+          <div class="map-overlay bottom-right">
+            <div class="overlay-mini">
+              <span>Odaklar</span>
+              <strong id="focusCities">Konya, Ankara, Sanliurfa</strong>
+              <p id="focusSummary" class="overlay-detail"></p>
+            </div>
+          </div>
+
+          <div id="map"></div>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+window.GEOGRAPHY_DATA = {
+  categories: [
+    {
+      id: "agriculture",
+      name: "Tarim",
+      description:
+        "TÃœRKÄ°YE'nin one cikan tarim urunleri, uretim merkezleri ve bolgesel yogunlasmalar.",
+      items: [
+        {
+          id: "wheat",
+          name: "Bugday Uretimi",
+          color: "#f4d35e",
+          summary: "Ic Anadolu ve Guneydogu tahil kusagi",
+          cities: [
+            { name: "Konya", coords: [37.8746, 32.4932], detail: "Bugday, arpa ve seker pancari uretimi gucludur." },
+            { name: "Ankara", coords: [39.9334, 32.8597], detail: "Bugday ve arpa tarimi yaygindir." },
+            { name: "Sanliurfa", coords: [37.1674, 38.7955], detail: "GAP sulamasi ile bugday verimi yuksektir." },
+            { name: "Sivas", coords: [39.7477, 37.0179], detail: "Tahillarda genis ekim alanlarina sahiptir." },
+          ],
+        },
+        {
+          id: "cotton",
+          name: "Pamuk",
+          color: "#f28482",
+          summary: "Cukurova, Ege ve GAP ovalari",
+          cities: [
+            { name: "Sanliurfa", coords: [37.1674, 38.7955], detail: "TÃœRKÄ°YE'nin en guclu pamuk merkezlerinden biridir." },
+            { name: "Adana", coords: [37.0, 35.3213], detail: "Cukurova'da sanayiye bagli pamuk tarimi gelismistir." },
+            { name: "Aydin", coords: [37.856, 27.8416], detail: "Ege bolgesinde pamuk ve incirle one cikar." },
+            { name: "Izmir", coords: [38.4237, 27.1428], detail: "Pamuk, tÃ¼tÃ¼n ve seracilik faaliyetleri gorulur." },
+          ],
+        },
+        {
+          id: "corn",
+          name: "Misir",
+          color: "#8ecae6",
+          summary: "Karadeniz kiyisi ve Cukurova uretim merkezi",
+          cities: [
+            { name: "Samsun", coords: [41.2867, 36.33], detail: "Carsamba Ovasi'nda misir tarimi yaygindir." },
+            { name: "Adana", coords: [37.0, 35.3213], detail: "Silajlik ve dane misir uretimi yuksektir." },
+            { name: "Sakarya", coords: [40.7731, 30.3946], detail: "Marmara bolgesinde misir uretim alanlari vardir." },
+            { name: "Osmaniye", coords: [37.0742, 36.2478], detail: "Misir ve yer fistigi ile one cikar." },
+          ],
+        },
+        {
+          id: "tea",
+          name: "Cay",
+          color: "#52b788",
+          summary: "Dogu Karadeniz nemli kusagi",
+          cities: [
+            { name: "Rize", coords: [41.0201, 40.5234], detail: "Cay tariminin merkezidir." },
+            { name: "Trabzon", coords: [41.0015, 39.7178], detail: "Cay tarimi ve isleme faaliyetleri gorulur." },
+            { name: "Artvin", coords: [41.1828, 41.8183], detail: "Nemli kiyi kusaginda cay bahceleri bulunur." },
+          ],
+        },
+        {
+          id: "hazelnut",
+          name: "Findik",
+          color: "#b08968",
+          summary: "Ordu-Giresun merkezli findik koridoru",
+          cities: [
+            { name: "Ordu", coords: [40.9862, 37.8797], detail: "Findik uretiminde lider illerden biridir." },
+            { name: "Giresun", coords: [40.9128, 38.3895], detail: "Kaliteli findik cesitleri ile bilinir." },
+            { name: "Sakarya", coords: [40.7731, 30.3946], detail: "Bati Karadeniz findik uretim alanlarindan biridir." },
+            { name: "Duzce", coords: [40.8438, 31.1565], detail: "Findik tarimi ekonomide onemli yer tutar." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "livestock",
+      name: "Hayvancilik",
+      description:
+        "Buyukbas, kucukbas ve aricilik gibi hayvansal faaliyetlerin odak illeri.",
+      items: [
+        {
+          id: "cattle",
+          name: "Buyukbas Yetistiriciligi",
+          color: "#9d4edd",
+          summary: "Erzurum-Kars platosu ve Dogu Anadolu yaylalari",
+          cities: [
+            { name: "Erzurum", coords: [39.9043, 41.2679], detail: "Mera hayvanciligi ve buyukbas yetistiriciligi gucludur." },
+            { name: "Kars", coords: [40.6013, 43.0975], detail: "Sut ve besi hayvanciliginda one cikar." },
+            { name: "Balikesir", coords: [39.6484, 27.8826], detail: "Sut sanayiyle desteklenen buyukbas yetistiriciligi vardir." },
+            { name: "Konya", coords: [37.8746, 32.4932], detail: "Besicilik ve yem bitkileri uretimi gelismistir." },
+          ],
+        },
+        {
+          id: "sheep",
+          name: "Kucukbas Yetistiriciligi",
+          color: "#ff7b00",
+          summary: "Ic Anadolu stepleri ve Guneydogu bozkirlari",
+          cities: [
+            { name: "Van", coords: [38.4891, 43.4089], detail: "Koyun yetistiriciligi yaygindir." },
+            { name: "Konya", coords: [37.8746, 32.4932], detail: "Genis otlaklar kucukbas icin uygundur." },
+            { name: "Sanliurfa", coords: [37.1674, 38.7955], detail: "Kucukbas yetistiriciligi ve yaylacilik gorulur." },
+            { name: "Ankara", coords: [39.9334, 32.8597], detail: "Tiftik kecisi ve kucukbas yetistiriciligi ile bilinir." },
+          ],
+        },
+        {
+          id: "beekeeping",
+          name: "Aricilik",
+          color: "#ffb703",
+          summary: "Mugla cam bali ve Dogu Karadeniz florasi",
+          cities: [
+            { name: "Mugla", coords: [37.2153, 28.3636], detail: "Cam bali uretimiyle one cikar." },
+            { name: "Ordu", coords: [40.9862, 37.8797], detail: "Yogun bitki ortusu aricilik icin elverislidir." },
+            { name: "Artvin", coords: [41.1828, 41.8183], detail: "Kafkas ari irki ve zengin flora ile bilinir." },
+            { name: "Sivas", coords: [39.7477, 37.0179], detail: "Yuksek yaylalarda aricilik yapilir." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "forestry",
+      name: "Ormancilik",
+      description:
+        "Orman varligi, kereste, recine ve orman urunleri ekonomisinin yogunlastigi alanlar.",
+      items: [
+        {
+          id: "timber",
+          name: "Kereste ve Orman Urunleri",
+          color: "#2a9d8f",
+          summary: "Bati Karadeniz orman endustrisi",
+          cities: [
+            { name: "Kastamonu", coords: [41.3887, 33.7827], detail: "Kereste, mobilya ve orman urunleri sanayisi vardir." },
+            { name: "Bolu", coords: [40.576, 31.5788], detail: "Ormancilik ve ahsap isleme gelismistir." },
+            { name: "Karabuk", coords: [41.2061, 32.6204], detail: "Orman urunleri ve sanayi baglantisi gucludur." },
+            { name: "Zonguldak", coords: [41.4564, 31.7987], detail: "Orman urunleri ile maden ekonomisi birlikte gorulur." },
+          ],
+        },
+        {
+          id: "resin",
+          name: "Recine ve Defne",
+          color: "#38b000",
+          summary: "Akdeniz kizilcam kusagi",
+          cities: [
+            { name: "Antalya", coords: [36.8969, 30.7133], detail: "Kizilcam ormanlari ve recine kaynaklari vardir." },
+            { name: "Mersin", coords: [36.8121, 34.6415], detail: "Defne ve orman urunleri ekonomide yer alir." },
+            { name: "Mugla", coords: [37.2153, 28.3636], detail: "Kizilcam ve recine kaynaklari yaygindir." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "mining",
+      name: "Madenler",
+      description:
+        "Bor, krom, demir, bakir ve nadir toprak elementleri gibi stratejik kaynaklar.",
+      items: [
+        {
+          id: "boron",
+          name: "Bor Yataklari",
+          color: "#4cc9f0",
+          summary: "Eskisehir, Balikesir, Kutahya ve Bursa kusagi",
+          cities: [
+            { name: "Eskisehir", coords: [39.7667, 30.5256], detail: "Bor ve nadir toprak elementleri sahalari bulunur." },
+            { name: "Balikesir", coords: [39.6484, 27.8826], detail: "Bigadic cevresinde bor yataklari vardir." },
+            { name: "Kutahya", coords: [39.4242, 29.9833], detail: "Emet bor yataklariyla one cikar." },
+            { name: "Bursa", coords: [40.1885, 29.061], detail: "Kestelek cevresinde bor rezervleri bulunur." },
+          ],
+        },
+        {
+          id: "chrome",
+          name: "Krom",
+          color: "#577590",
+          summary: "Elazig, Mugla ve Bursa damar sahalari",
+          cities: [
+            { name: "Elazig", coords: [38.6748, 39.2225], detail: "Guleman sahasi krom madeniyle taninir." },
+            { name: "Mugla", coords: [37.2153, 28.3636], detail: "Fethiye-Koycegiz kusaginda krom cikarilir." },
+            { name: "Bursa", coords: [40.1885, 29.061], detail: "Harmancik cevresinde krom yataklari vardir." },
+          ],
+        },
+        {
+          id: "copper",
+          name: "Bakir",
+          color: "#bc6c25",
+          summary: "Karadeniz ve Dogu Anadolu damar kusaklari",
+          cities: [
+            { name: "Artvin", coords: [41.1828, 41.8183], detail: "Murgul ve cevresinde bakir cikartilir." },
+            { name: "Rize", coords: [41.0201, 40.5234], detail: "Cayeli sahalari bakir ve pirit ile bilinir." },
+            { name: "Elazig", coords: [38.6748, 39.2225], detail: "Maden ilcesi bakir rezervleriyle taninir." },
+            { name: "Kastamonu", coords: [41.3887, 33.7827], detail: "Kure bakir yataklari onemlidir." },
+          ],
+        },
+        {
+          id: "rare-earth",
+          name: "Degerli Toprak Elementleri",
+          color: "#ff006e",
+          summary: "Beylikova merkezli rezervde bastnasit ve fluorit ile birlikte neodimyum, praseodimyum, seryum, lantan ve disprosyum gibi elementler one cikar.",
+          cities: [
+            { name: "Eskisehir", coords: [39.7667, 30.5256], detail: "Beylikova sahasinda neodimyum, praseodimyum, seryum, lantan ve disprosyum gibi nadir toprak elementleri one cikar." },
+            { name: "Ankara", coords: [39.9334, 32.8597], detail: "Isleme, arastirma ve sanayi baglantisi bulunur; manyetik, savunma ve ileri teknoloji uygulamalari icin stratejiktir." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "energy",
+      name: "Enerji",
+      description:
+        "Petrol rafinerileri, enerji altyapisi ve sanayi baglantili stratejik tesisler.",
+      items: [
+        {
+          id: "refineries",
+          name: "Petrol Rafinerileri",
+          color: "#e63946",
+          summary: "Izmit, Izmir, Kirikkale ve Batman rafineri akslari",
+          wiki: { lang: "en", title: "Oil_refinery" },
+          cities: [
+            { name: "Kocaeli", coords: [40.8533, 29.8815], detail: "TUPRAS Izmit Rafinerisi" },
+            { name: "Izmir", coords: [38.4237, 27.1428], detail: "TUPRAS Izmir Rafinerisi (Aliaga)" },
+            { name: "Kirikkale", coords: [39.8468, 33.5153], detail: "Kirikkale Rafinerisi" },
+            { name: "Batman", coords: [37.8812, 41.1351], detail: "Batman Rafinerisi" },
+          ],
+        },
+        {
+          id: "natural-gas",
+          name: "Dogal Gaz ve LNG",
+          color: "#00b4d8",
+          summary: "Karadeniz cikis noktasi ve Marmara enerji terminalleri",
+          wiki: { lang: "en", title: "Liquefied_natural_gas" },
+          cities: [
+            { name: "Zonguldak", coords: [41.4564, 31.7987], detail: "Filyos Dogal Gaz Isleme Tesisi baglantisi bulunur." },
+            { name: "Tekirdag", coords: [40.978, 27.511], detail: "Marmara Ereglisi LNG terminali ile one cikar." },
+            { name: "Hatay", coords: [36.2021, 36.1613], detail: "Dortyol enerji terminalleri stratejik konumdadir." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "tourism",
+      name: "Turizm",
+      description:
+        "Kultur, deniz, doga ve kis turizmi odakli merkezler.",
+      items: [
+        {
+          id: "coastal",
+          name: "Kiyisal Turizm",
+          color: "#00f5d4",
+          summary: "Ege ve Akdeniz kiyilarinin ana destinasyonlari",
+          cities: [
+            { name: "Antalya", coords: [36.8969, 30.7133], detail: "Deniz, tarih ve kongre turizmi odagidir." },
+            { name: "Mugla", coords: [37.2153, 28.3636], detail: "Bodrum, Marmaris ve Fethiye ile one cikar." },
+            { name: "Izmir", coords: [38.4237, 27.1428], detail: "Cesme ve Selcuk cevresinde kiyisal turizm yogundur." },
+            { name: "Aydin", coords: [37.856, 27.8416], detail: "Kusadasi ile kruvaziyer ve sahil turizmi vardir." },
+          ],
+        },
+        {
+          id: "winter",
+          name: "Kis Turizmi",
+          color: "#90e0ef",
+          summary: "Dogu Anadolu ve Uludag kis rotalari",
+          cities: [
+            { name: "Bursa", coords: [40.1885, 29.061], detail: "Uludag kis sporlari merkezi vardir." },
+            { name: "Erzurum", coords: [39.9043, 41.2679], detail: "Palandoken ile kis turizminde gucludur." },
+            { name: "Kayseri", coords: [38.7225, 35.4875], detail: "Erciyes Dagi kis sporlarina ev sahipligi yapar." },
+          ],
+        },
+        {
+          id: "cappadocia",
+          name: "Kapadokya ve Doga Rotasi",
+          color: "#ffd166",
+          summary: "Nevsehir merkezli doga ve kultur turizmi",
+          mediaLinks: [
+            {
+              label: "Kapadokya 360 Tur",
+              kind: "360",
+              url: "https://www.youtube.com/watch?v=p1Ak1dNjSL0",
+            },
+            {
+              label: "Kapadokya Kisa Video",
+              kind: "Video",
+              url: "https://www.youtube.com/watch?v=SWWhbj7FRZg",
+            },
+          ],
+          cities: [
+            { name: "Nevsehir", coords: [38.6244, 34.7144], detail: "Peribacalari ve balon turizmi ile bilinir." },
+            { name: "Kayseri", coords: [38.7225, 35.4875], detail: "Kapadokya'ya gecis ve dag turizmi odagidir." },
+            { name: "Aksaray", coords: [38.3687, 34.037], detail: "Ihlara Vadisi ile doga-kultur rotasina dahildir." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "unesco",
+      name: "UNESCO",
+      description:
+        "UNESCO Dunya Mirasi kapsamindaki tarihsel ve arkeolojik alanlar.",
+      items: [
+        {
+          id: "istanbul",
+          name: "Istanbul Tarihi Alanlari",
+          color: "#c77dff",
+          summary: "Suriici, Ayasofya, Topkapi ve tarihi yarimada",
+          wiki: { lang: "en", title: "Historic_Areas_of_Istanbul" },
+          cities: [{ name: "Istanbul", coords: [41.0082, 28.9784], detail: "Ayasofya, Topkapi Sarayi ve Sultanahmet alani.", wiki: { lang: "en", title: "Hagia_Sophia" } }],
+        },
+        {
+          id: "gobeklitepe",
+          name: "Gobeklitepe",
+          color: "#ff9f1c",
+          summary: "Sanliurfa yakinlarindaki tarih oncesi anitsal merkez",
+          wiki: { lang: "en", title: "Gobekli_Tepe" },
+          cities: [{ name: "Sanliurfa", coords: [37.1674, 38.7955], detail: "Dunyanin bilinen en eski anitsal tapinak merkezlerinden biridir.", wiki: { lang: "en", title: "Gobekli_Tepe" } }],
+        },
+        {
+          id: "catalhoyuk",
+          name: "Catalhoyuk",
+          color: "#ef476f",
+          summary: "Neolitik yerlesim ve ilk kentlesme izleri",
+          wiki: { lang: "en", title: "Catalhoyuk" },
+          cities: [{ name: "Konya", coords: [37.8746, 32.4932], detail: "Neolitik doneme ait onemli yerlesim alanidir.", wiki: { lang: "en", title: "Catalhoyuk" } }],
+        },
+        {
+          id: "nemrut",
+          name: "Nemrut Dagi",
+          color: "#ffd6a5",
+          summary: "Kommagene heykelleri ve gun dogumu noktasi",
+          wiki: { lang: "en", title: "Mount_Nemrut" },
+          mediaLinks: [
+            {
+              label: "Nemrut 360 Tur",
+              kind: "360",
+              url: "https://360stories.com/turkey/story/the-ruins-on-the-top-of-mount-nemrut?mode=2",
+            },
+            {
+              label: "Nemrut Kisa Video",
+              kind: "Video",
+              url: "https://www.youtube.com/watch?v=KZto7Vd8iAY",
+            },
+          ],
+          cities: [{ name: "Adiyaman", coords: [37.7648, 38.2786], detail: "Kommagene Kralligi heykelleri ve tumulus alani bulunur.", wiki: { lang: "en", title: "Mount_Nemrut" } }],
+        },
+        {
+          id: "pamukkale",
+          name: "Hierapolis - Pamukkale",
+          color: "#90e0ef",
+          summary: "Travertenler, termal sular ve antik kent mirasi",
+          wiki: { lang: "en", title: "Pamukkale" },
+          mediaLinks: [
+            {
+              label: "Pamukkale 360 Tur",
+              kind: "360",
+              url: "https://www.360cities.net/video/360-clip-00758-ed-mp4?lang=en",
+            },
+            {
+              label: "Pamukkale Kisa Video",
+              kind: "Video",
+              url: "https://www.youtube.com/watch?v=l-L46v3uV7U",
+            },
+          ],
+          cities: [{ name: "Denizli", coords: [37.9246, 29.1212], detail: "Pamukkale travertenleri ve Hierapolis antik kenti UNESCO miras alanidir.", wiki: { lang: "en", title: "Pamukkale" } }],
+        },
+        {
+          id: "xanthos",
+          name: "Xanthos-Letoon",
+          color: "#06d6a0",
+          summary: "Likya uygarliginin anitsal mirasi",
+          wiki: { lang: "en", title: "Xanthos" },
+          cities: [{ name: "Antalya", coords: [36.8969, 30.7133], detail: "Likya uygarligina ait antik kent mirasi.", wiki: { lang: "en", title: "Xanthos" } }],
+        },
+      ],
+    },
+    {
+      id: "pipelines",
+      name: "Boru Hatlari",
+      description:
+        "TÃœRKÄ°YE'nin dahil oldugu petrol, dogal gaz, transit ve LNG altyapilari ile sinir asan enerji koridorlari.",
+      items: [
+        {
+          id: "btc",
+          name: "BTC Ham Petrol Boru Hatti",
+          view: "route",
+          color: "#ff595e",
+          routeLabel: "BTC Ham Petrol",
+          sourceLabel: "Azerbaycan",
+          targetLabel: "TÃœRKÄ°YE / Ceyhan",
+          wiki: { lang: "en", title: "Baku%E2%80%93Tbilisi%E2%80%93Ceyhan_pipeline" },
+          summary:
+            "Azeri petrolunu Baku ve Tiflis uzerinden Ceyhan'a, oradan da dunya pazarlarina tasir.",
+          meta: "ETKB Transit Boru Hatlari + BOTAÅ Ham Petrol sayfalari | Mart 2026",
+          route: [
+            [40.4093, 49.8671],
+            [41.7151, 44.8271],
+            [41.237, 42.431],
+            [40.6, 39.7],
+            [39.6, 35.2],
+            [37.0, 35.4],
+          ],
+          stops: [
+            { name: "Baku", country: "Azerbaycan", coords: [40.4093, 49.8671], detail: "Baslangic terminali." },
+            { name: "Tiflis", country: "Gurcistan", coords: [41.7151, 44.8271], detail: "Kafkas gecis koridoru." },
+            { name: "Erzurum Koridoru", country: "TÃœRKÄ°YE", coords: [39.9043, 41.2679], detail: "TÃœRKÄ°YE girisi sonrasi dogu-bati enerji koridoru." },
+            { name: "Ceyhan", country: "TÃœRKÄ°YE", coords: [36.99, 35.325], detail: "Ceyhan Deniz Terminali; petrol tankerlerle dunya pazarlarina cikis yapar." },
+          ],
+        },
+        {
+          id: "iraq-turkiye",
+          name: "Irak-Turkiye Ham Petrol Boru Hatti",
+          view: "route",
+          color: "#d62828",
+          routeLabel: "Irak-Turkiye Petrol",
+          sourceLabel: "Irak",
+          targetLabel: "TÃœRKÄ°YE / Ceyhan",
+          wiki: { lang: "en", title: "Kirkuk%E2%80%93Ceyhan_Oil_Pipeline" },
+          summary:
+            "Kerkuk ve diger Irak sahalarindan gelen ham petrolu Ceyhan terminaline indirir.",
+          meta: "ETKB Transit Boru Hatlari + BOTAÅ Sirket Profili | Mart 2026",
+          route: [
+            [35.4681, 44.3922],
+            [36.354, 43.143],
+            [37.155, 42.376],
+            [37.9144, 40.2306],
+            [37.0, 35.325],
+          ],
+          stops: [
+            { name: "Kerkuk", country: "Irak", coords: [35.4681, 44.3922], detail: "Irak uretim sahalari." },
+            { name: "Habur Gecisi", country: "TÃœRKÄ°YE", coords: [37.155, 42.376], detail: "Sinir gecisi ve TÃœRKÄ°YE baglantisi." },
+            { name: "Ceyhan", country: "TÃœRKÄ°YE", coords: [36.99, 35.325], detail: "Yukleme terminali; Akdeniz cikisi." },
+          ],
+        },
+        {
+          id: "bte",
+          name: "Baku-Tiflis-Erzurum (BTE)",
+          view: "route",
+          color: "#4cc9f0",
+          routeLabel: "BTE Dogal Gaz",
+          sourceLabel: "Azerbaycan",
+          targetLabel: "TÃœRKÄ°YE / Erzurum",
+          wiki: { lang: "en", title: "South_Caucasus_Pipeline" },
+          summary:
+            "Sahdeniz gazini Azerbaycan'dan Gurcistan uzerinden Erzurum'a, oradan TÃœRKÄ°YE sistemine tasir.",
+          meta: "ETKB Dogalgaz Boru Hatlari | Mart 2026",
+          route: [
+            [40.4093, 49.8671],
+            [41.7151, 44.8271],
+            [39.9043, 41.2679],
+          ],
+          stops: [
+            { name: "Baku", country: "Azerbaycan", coords: [40.4093, 49.8671], detail: "Sahdeniz gaz cikisi." },
+            { name: "Tiflis", country: "Gurcistan", coords: [41.7151, 44.8271], detail: "Kafkas transit noktasi." },
+            { name: "Erzurum", country: "TÃœRKÄ°YE", coords: [39.9043, 41.2679], detail: "BOTAÅ iletim sistemine ve TANAP'a baglanti." },
+          ],
+        },
+        {
+          id: "tanap",
+          name: "TANAP",
+          view: "route",
+          color: "#00b4d8",
+          routeLabel: "TANAP",
+          sourceLabel: "Azerbaycan",
+          targetLabel: "Yunanistan / Avrupa",
+          wiki: { lang: "en", title: "Trans-Anatolian_Natural_Gas_Pipeline" },
+          summary:
+            "Azerbaycan gazini Gurcistan sinirindan alip Anadolu'yu gecerek Yunanistan sinirina ve Avrupa'ya tasir.",
+          meta: "ETKB Transit Boru Hatlari | Mart 2026",
+          route: [
+            [40.4093, 49.8671],
+            [41.7151, 44.8271],
+            [41.0, 42.1],
+            [39.9043, 41.2679],
+            [39.7767, 30.5206],
+            [40.9769, 27.5146],
+            [40.96, 26.35],
+            [41.1, 25.4],
+          ],
+          stops: [
+            { name: "Baku", country: "Azerbaycan", coords: [40.4093, 49.8671], detail: "Sahdeniz gazinin kaynak merkezlerinden biri." },
+            { name: "Tiflis Koridoru", country: "Gurcistan", coords: [41.7151, 44.8271], detail: "Kafkas gecis bolgesi." },
+            { name: "Turkgosu / Posof Girisi", country: "TÃœRKÄ°YE", coords: [41.0, 42.1], detail: "Gurcistan sinirindan TÃœRKÄ°YE'ye giris." },
+            { name: "Eskisehir", country: "TÃœRKÄ°YE", coords: [39.7767, 30.5206], detail: "Ic tuketime ayrilan gaz teslim noktasi." },
+            { name: "Ipsala", country: "TÃœRKÄ°YE", coords: [40.921, 26.383], detail: "Yunanistan sinir cikisi; TAP baglantisi." },
+            { name: "Komotini", country: "Yunanistan", coords: [41.12, 25.41], detail: "TAP uzerinden Avrupa devam hattina baglanti." },
+          ],
+        },
+        {
+          id: "turkstream",
+          name: "TurkAkim",
+          view: "route",
+          color: "#4361ee",
+          routeLabel: "TurkAkim",
+          sourceLabel: "Rusya",
+          targetLabel: "Bulgaristan / Avrupa",
+          wiki: { lang: "en", title: "TurkStream" },
+          summary:
+            "Rusya'nin Anapa kiyisindan Kiyikoy'e gelir; bir hat TÃœRKÄ°YE'ye, ikinci hat ise TÃœRKÄ°YE uzerinden Guney ve Guneydogu Avrupa'ya gider.",
+          meta: "BOTAÅ TurkAkim Projesi + Kara Kismi-1 sayfalari | Mart 2026",
+          route: [
+            [44.895, 37.316],
+            [42.6, 32.2],
+            [41.63, 28.09],
+            [41.73, 27.22],
+            [40.95, 26.38],
+            [42.0, 24.75],
+            [44.7866, 20.4489],
+            [47.4979, 19.0402],
+          ],
+          stops: [
+            { name: "Anapa", country: "Rusya", coords: [44.895, 37.316], detail: "Karadeniz alti deniz hatti baslangici." },
+            { name: "Kiyikoy", country: "Turkiye", coords: [41.63, 28.09], detail: "Karaya cikis ve alim terminali." },
+            { name: "Luleburgaz", country: "Turkiye", coords: [41.405, 27.355], detail: "Ulusal sistem dagitimi." },
+            { name: "Ipsala", country: "Turkiye", coords: [40.921, 26.383], detail: "Avrupa kara bolumu cikisi." },
+            { name: "Bulgaristan Girisi", country: "Bulgaristan", coords: [42.0, 24.75], detail: "Guney ve Guneydogu Avrupa sevkiyati." },
+            { name: "Belgrad", country: "Sirbistan", coords: [44.7866, 20.4489], detail: "Avrupa devam koridoru." },
+            { name: "Budapeste", country: "Macaristan", coords: [47.4979, 19.0402], detail: "Orta Avrupa tuketim merkezi." },
+          ],
+        },
+        {
+          id: "blue-stream",
+          name: "Mavi Akim",
+          view: "route",
+          color: "#3a86ff",
+          routeLabel: "Mavi Akim",
+          sourceLabel: "Rusya",
+          targetLabel: "TÃœRKÄ°YE / Ankara",
+          wiki: { lang: "en", title: "Blue_Stream" },
+          summary:
+            "Rusya'dan Karadeniz alti gecisle Samsun'a ulasir, oradan Ankara'ya baglanir.",
+          meta: "ETKB Dogalgaz Boru Hatlari | Mart 2026",
+          route: [
+            [45.0, 37.2],
+            [43.0, 35.2],
+            [41.2867, 36.33],
+            [40.65, 35.83],
+            [40.6, 33.62],
+            [39.9334, 32.8597],
+          ],
+          stops: [
+            { name: "Djubga", country: "Rusya", coords: [44.321, 38.707], detail: "Karadeniz gecisi oncesi Rusya kesimi." },
+            { name: "Samsun", country: "Turkiye", coords: [41.2867, 36.33], detail: "Karadeniz cikisi ve basinc dusurme istasyonu." },
+            { name: "Ankara", country: "Turkiye", coords: [39.9334, 32.8597], detail: "Ana iletim hatlarina entegrasyon." },
+          ],
+        },
+        {
+          id: "western-line",
+          name: "Rusya-Turkiye Bati Hatti",
+          view: "route",
+          color: "#5c7cfa",
+          routeLabel: "Bati Hatti",
+          sourceLabel: "Rusya / Bulgaristan uzerinden",
+          targetLabel: "TÃœRKÄ°YE / Ankara",
+          wiki: { lang: "en", title: "Natural_gas_pipeline" },
+          summary:
+            "Bulgaristan sinirindaki Malkoclar'dan girerek Trakya ve Marmara uzerinden Ankara'ya ulasan klasik Rus gaz hattidir.",
+          meta: "ETKB Dogalgaz Boru Hatlari | Mart 2026",
+          route: [
+            [42.1, 27.4],
+            [41.7167, 26.3667],
+            [41.75, 27.22],
+            [41.0, 28.8],
+            [40.76, 29.92],
+            [39.7767, 30.5206],
+            [39.9334, 32.8597],
+          ],
+          stops: [
+            { name: "Malkoclar", country: "Turkiye", coords: [41.7167, 26.3667], detail: "Bulgaristan sinir girisi." },
+            { name: "Hamitabat", country: "Turkiye", coords: [41.73, 27.2], detail: "Ilk durak ve Trakya dagitim merkezi." },
+            { name: "Istanbul-Ambarli", country: "Turkiye", coords: [40.967, 28.676], detail: "Marmara tuketim merkezi." },
+            { name: "Ankara", country: "Turkiye", coords: [39.9334, 32.8597], detail: "Ulusal dagitim ve tuketim baglantisi." },
+          ],
+        },
+        {
+          id: "iran-turkiye",
+          name: "Iran-Turkiye Dogal Gaz Hatti",
+          view: "route",
+          color: "#7209b7",
+          routeLabel: "Iran-Turkiye Gaz",
+          sourceLabel: "Iran",
+          targetLabel: "TÃœRKÄ°YE / Ankara",
+          wiki: { lang: "en", title: "Tabriz%E2%80%93Ankara_pipeline" },
+          summary:
+            "Iran gazini Dogubayazit'tan alip Erzurum, Sivas ve Kayseri uzerinden Ankara'ya tasir.",
+          meta: "ETKB Dogalgaz Boru Hatlari | Mart 2026",
+          route: [
+            [38.08, 46.29],
+            [39.546, 44.084],
+            [39.9043, 41.2679],
+            [39.7477, 37.0179],
+            [38.7225, 35.4875],
+            [39.9334, 32.8597],
+          ],
+          stops: [
+            { name: "Tabriz", country: "Iran", coords: [38.08, 46.29], detail: "Iran gaz tedarik merkezi." },
+            { name: "Dogubayazit", country: "Turkiye", coords: [39.546, 44.084], detail: "Sinir girisi." },
+            { name: "Erzurum", country: "Turkiye", coords: [39.9043, 41.2679], detail: "Dogu gaz koridoru baglantisi." },
+            { name: "Ankara", country: "Turkiye", coords: [39.9334, 32.8597], detail: "Ana dagitim noktasi." },
+          ],
+        },
+        {
+          id: "tye",
+          name: "Turkiye-Yunanistan Enterkonektoru",
+          view: "route",
+          color: "#2ec4b6",
+          routeLabel: "Turkiye-Yunanistan",
+          sourceLabel: "TÃœRKÄ°YE",
+          targetLabel: "Yunanistan",
+          wiki: { lang: "en", title: "Turkey%E2%80%93Greece_Interconnector" },
+          summary:
+            "TÃœRKÄ°YE'den ve TÃœRKÄ°YE uzerinden gelen gazin Yunanistan'a ve oradan Avrupa halkasina aktarilmasini saglar.",
+          meta: "ETKB Dogalgaz Boru Hatlari | Mart 2026",
+          route: [
+            [40.65, 29.28],
+            [40.76, 29.92],
+            [40.921, 26.383],
+            [41.12, 25.41],
+          ],
+          stops: [
+            { name: "Karacabey", country: "Turkiye", coords: [40.215, 28.359], detail: "Ulusal sistem baglanti noktasi." },
+            { name: "Ipsala", country: "Turkiye", coords: [40.921, 26.383], detail: "Yunanistan cikisi." },
+            { name: "Komotini", country: "Yunanistan", coords: [41.12, 25.41], detail: "Yunan ulusal sistemine baglanti." },
+          ],
+        },
+        {
+          id: "igdir-nahcivan",
+          name: "Igdir-Nahcivan Dogal Gaz Boru Hatti",
+          view: "route",
+          color: "#06d6a0",
+          routeLabel: "Igdir-Nahcivan",
+          sourceLabel: "TÃœRKÄ°YE",
+          targetLabel: "Nahcivan",
+          wiki: { lang: "en", title: "Natural_gas_pipeline" },
+          summary:
+            "5 Mart 2025'te acilan hat, Igdir'dan Nahcivan Ozerk Cumhuriyeti'ne dogal gaz tasir.",
+          meta: "BOTAÅ acilis duyurusu | 5 Mart 2025",
+          route: [
+            [39.9237, 44.045],
+            [39.84, 44.54],
+            [39.2083, 45.4122],
+          ],
+          stops: [
+            { name: "Igdir", country: "Turkiye", coords: [39.9237, 44.045], detail: "Hat baslangici ve olcum istasyonu." },
+            { name: "Dilucu", country: "Turkiye", coords: [39.84, 44.54], detail: "Sinir gecisi." },
+            { name: "Nahcivan", country: "Azerbaycan (Nahcivan)", coords: [39.2083, 45.4122], detail: "Nahcivan gaz arz guvenligi icin hedef nokta." },
+          ],
+        },
+        {
+          id: "lng-terminals",
+          name: "LNG Terminalleri ve FSRU Aglari",
+          color: "#48cae4",
+          summary:
+            "TÃœRKÄ°YE'nin 5 LNG terminali uzerinden Cezayir, ABD, Katar ve spot LNG kaynaklari ulusal sisteme verilir.",
+          wiki: { lang: "en", title: "Floating_storage_regasification_unit" },
+          meta: "BOTAÅ kurumsal sayfalari ve LNG duyurulari | Mart 2026",
+          cities: [
+            { name: "Marmara Ereglisi", coords: [40.971, 27.958], detail: "Klasik LNG terminali; Marmara tuketim merkezlerine besleme yapar." },
+            { name: "Aliaga LNG", coords: [38.799, 26.973], detail: "Egegaz terminali; sanayi ve sebekeye LNG girisi saglar." },
+            { name: "Etki FSRU - Aliaga", coords: [38.821, 26.932], detail: "Yuzer depolama ve gazlastirma terminali." },
+            { name: "Dortyol FSRU", coords: [36.846, 36.231], detail: "Hatay uzerinden dogu ve guney tuketim merkezlerine baglanti." },
+            { name: "Saros FSRU", coords: [40.74, 26.59], detail: "Trakya ve Balkan baglanti guvenligini destekler." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "faults",
+      name: "Fay Hatlari",
+      description:
+        "TURKIYE'nin baslica aktif fay sistemleri ve deprem kusaklari.",
+      items: [
+        {
+          id: "north-anatolian-fault",
+          name: "Kuzey Anadolu Fay Hatti",
+          view: "route",
+          color: "#ff595e",
+          routeLabel: "KAF",
+          sourceLabel: "Saroz Korfezi",
+          targetLabel: "KarlÄ±ova",
+          summary:
+            "Marmara'dan Dogu Anadolu'ya uzanan, TURKIYE'nin en kritik sismik hatlarindan biri.",
+          meta: "Aktif deprem kusagi | Marmara - Karadeniz guneyi",
+          image: {
+            src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/North_Anatolian_Fault.png/640px-North_Anatolian_Fault.png",
+            alt: "Kuzey Anadolu Fay Hatti",
+            credit: "Gorsel: Wikimedia Commons",
+          },
+          route: [
+            [40.62, 26.6],
+            [40.76, 27.9],
+            [40.82, 29.4],
+            [40.78, 30.7],
+            [40.89, 31.8],
+            [40.79, 34.0],
+            [40.31, 36.55],
+            [40.6, 38.1],
+            [40.39, 39.48],
+            [39.91, 41.27],
+          ],
+          stops: [
+            { name: "Marmara", country: "TURKIYE", coords: [40.76, 29.94], detail: "Marmara segmenti deprem riski acisindan en yakindan izlenen bolgedir." },
+            { name: "Bolu", country: "TURKIYE", coords: [40.73, 31.61], detail: "1944 ve 1999 depremleriyle bilinen onemli segmentler bu hatta yer alir." },
+            { name: "Amasya - Tokat", country: "TURKIYE", coords: [40.65, 35.83], detail: "Orta Karadeniz gecis zonunda sismik etkinlik yuksektir." },
+            { name: "Erzincan", country: "TURKIYE", coords: [39.75, 39.49], detail: "1939 Erzincan depremi bu fay sisteminin en yikici olaylarindandir." },
+          ],
+        },
+        {
+          id: "east-anatolian-fault",
+          name: "Dogu Anadolu Fay Hatti",
+          view: "route",
+          color: "#ff924c",
+          routeLabel: "DAF",
+          sourceLabel: "KarlÄ±ova",
+          targetLabel: "Hatay",
+          summary:
+            "Bingol'den Hatay'a uzanan sol yanal atimli buyuk fay zonu.",
+          meta: "Dogu ve Guneydogu Anadolu deprem kusagi",
+          image: {
+            src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/East_Anatolian_Fault.png/640px-East_Anatolian_Fault.png",
+            alt: "Dogu Anadolu Fay Hatti",
+            credit: "Gorsel: Wikimedia Commons",
+          },
+          route: [
+            [39.91, 41.27],
+            [38.67, 39.22],
+            [38.35, 38.32],
+            [37.59, 37.05],
+            [37.17, 36.24],
+            [36.2, 36.16],
+          ],
+          stops: [
+            { name: "Elazig", country: "TURKIYE", coords: [38.67, 39.22], detail: "Elazig segmenti 2020 depremi ile gundeme gelmistir." },
+            { name: "Malatya", country: "TURKIYE", coords: [38.35, 38.32], detail: "Coklu kollarla devam eden aktif bir kirik sistemidir." },
+            { name: "Kahramanmaras", country: "TURKIYE", coords: [37.58, 36.93], detail: "2023 depremleri sonrasinda yakindan incelenen ana gecis alanidir." },
+            { name: "Hatay", country: "TURKIYE", coords: [36.2, 36.16], detail: "Amanos eteklerinden Akdeniz'e uzanan guney ucu burada sonlanir." },
+          ],
+        },
+        {
+          id: "west-anatolian-grabens",
+          name: "Bati Anadolu Faylari",
+          view: "route",
+          color: "#ffca3a",
+          routeLabel: "BAF",
+          sourceLabel: "Canakkale",
+          targetLabel: "Denizli",
+          summary:
+            "Bati Anadolu'da graben sistemi boyunca uzanan coklu kiriklar ve deprem sahalari.",
+          meta: "Gediz, Buyuk Menderes ve Kucuk Menderes grabenleri",
+          route: [
+            [39.65, 26.95],
+            [39.11, 27.18],
+            [38.42, 27.14],
+            [38.68, 27.57],
+            [38.08, 28.24],
+            [37.84, 27.84],
+            [37.77, 29.08],
+          ],
+          stops: [
+            { name: "Izmir", country: "TURKIYE", coords: [38.42, 27.14], detail: "Seferihisar ve Izmir korfezi cevresi aktif deprem alanlarindandir." },
+            { name: "Manisa", country: "TURKIYE", coords: [38.62, 27.43], detail: "Gediz grabeni boyunca uzanan cok sayida normal fay bulunur." },
+            { name: "Aydin", country: "TURKIYE", coords: [37.84, 27.84], detail: "Buyuk Menderes graben sistemi uzerinde yer alir." },
+            { name: "Denizli", country: "TURKIYE", coords: [37.77, 29.08], detail: "Pamukkale ve Honaz cevresi aktif tektonik yapilarla sekillenmistir." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "population",
+      name: "Nufus",
+      description:
+        "Nufusun yogunlastigi metropol alanlari ve bolgesel odaklar isi haritasi mantigiyla gosterilir.",
+      items: [
+        {
+          id: "population-density",
+          name: "Nufus Yogunlugu Isi Haritasi",
+          view: "heat",
+          color: "#ff5d8f",
+          summary:
+            "Marmara cekirdegi, Ege kiyilari, Cukurova ve buyuk sehirler nufus yogunlugunda one cikar.",
+          meta: "Metropol yogunlugu ve bolgesel cekim merkezleri",
+          points: [
+            { name: "Istanbul", coords: [41.0082, 28.9784], intensity: 1, detail: "TURKIYE'nin en yogun nufus cekirdegi.", extra: "Mega kent, hizmet ve sanayi merkezi." },
+            { name: "Kocaeli", coords: [40.7654, 29.9408], intensity: 0.82, detail: "Istanbul sanayi kusaginin dogu uzantisidir.", extra: "Sanayi ve liman etkisi." },
+            { name: "Bursa", coords: [40.195, 29.06], intensity: 0.74, detail: "Otomotiv ve sanayi ile yuksek kentlesme.", extra: "Marmara sanayi cekirdegi." },
+            { name: "Izmir", coords: [38.4237, 27.1428], intensity: 0.76, detail: "Ege'nin ana metropol ve liman kenti.", extra: "Liman, sanayi ve turizm etkisi." },
+            { name: "Ankara", coords: [39.9334, 32.8597], intensity: 0.73, detail: "Ic Anadolu'nun en buyuk nufus merkezi.", extra: "Baskent ve hizmet sektoru." },
+            { name: "Adana", coords: [37.0, 35.3213], intensity: 0.64, detail: "Cukurova cekirdek metropol alani.", extra: "Tarim, sanayi ve lojistik." },
+            { name: "Gaziantep", coords: [37.0662, 37.3833], intensity: 0.61, detail: "Guneydogu'nun guclu sanayi ve ticaret merkezi.", extra: "Ihracat ve sanayi yogunlugu." },
+            { name: "Konya", coords: [37.8746, 32.4932], intensity: 0.48, detail: "GeniÅŸ yÃ¼zÃ¶lÃ§Ã¼m Ã¼zerinde Ã¶nemli iÃ§ merkez.", extra: "Tarim ve sanayi etkisi." },
+            { name: "Antalya", coords: [36.8969, 30.7133], intensity: 0.58, detail: "Kiyi bandinda hizla yogunlasan nufus.", extra: "Turizm ve hizmetler." },
+            { name: "Samsun", coords: [41.2867, 36.33], intensity: 0.44, detail: "Karadeniz'in en onemli kiyisal nufus odagi.", extra: "Liman ve bolgesel hizmet merkezi." },
+            { name: "Trabzon", coords: [41.0015, 39.7178], intensity: 0.38, detail: "Dogu Karadeniz kiyilarinin cekim merkezi.", extra: "Ticaret ve ulasim odagi." },
+            { name: "Diyarbakir", coords: [37.9144, 40.2306], intensity: 0.47, detail: "Guneydogu Anadolu'nun buyuk kent cekirdegi.", extra: "Bolgesel hizmet ve ticaret." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "trade-gates",
+      name: "Ticaret Kapilari",
+      description:
+        "TURKIYE'nin ihracat ve ithalat akisini tasiyan ana sinir kapilari, limanlar ve enerji-ticaret gecisleri.",
+      items: [
+        {
+          id: "export-gates",
+          name: "Ihracat Kapilari",
+          view: "trade",
+          color: "#ffd166",
+          summary:
+            "Avrupa, Orta Dogu ve deniz limanlari yonunde isleyen baslica ihracat cikis noktalari.",
+          meta: "Kara sinir kapilari ve konteyner limanlari",
+          hub: {
+            name: "TURKIYE Uretim Merkezi",
+            coords: [39.0, 35.0],
+            detail: "Sanayi ve tarim uretimi bu kapilar uzerinden dis pazarlara ulasir.",
+          },
+          countries: [
+            {
+              name: "Kapikule - Bulgaristan",
+              coords: [41.733, 26.368],
+              value: "Avrupa'ya kara yolu cikisi",
+              rank: "En kritik ihracat kapilarindan biri",
+              products: ["Otomotiv", "Tekstil", "Beyaz esya", "Makine", "Gida urunleri"],
+            },
+            {
+              name: "Habur - Irak",
+              coords: [37.145, 42.687],
+              value: "Irak ve Korfez pazari cikisi",
+              rank: "Guneydogu dis ticaret omurgasi",
+              products: ["Gida", "Insaat malzemeleri", "Mobilya", "Tekstil", "Temizlik urunleri"],
+            },
+            {
+              name: "Mersin Limani",
+              coords: [36.799, 34.641],
+              value: "Akdeniz konteyner ihracat odagi",
+              rank: "Cukurova ve Anadolu cikis limani",
+              products: ["Tarim urunleri", "Kimya", "Makine", "Demir-celik", "Konteyner yukleri"],
+            },
+            {
+              name: "Aliaga - Izmir Limanlari",
+              coords: [38.8, 26.97],
+              value: "Ege sanayi ve rafineri cikis noktasi",
+              rank: "Petrokimya ve sanayi odagi",
+              products: ["Petrokimya", "Demir-celik", "Mineraller", "Makine", "Konteyner yukleri"],
+            },
+          ],
+        },
+        {
+          id: "import-gates",
+          name: "Ithalat Kapilari",
+          view: "trade",
+          color: "#4cc9f0",
+          summary:
+            "Hammadde, enerji ve ara malinin TURKIYE'ye girdigi onemli deniz ve kara kapilari.",
+          meta: "Ithalatta liman ve sinir kapisi yogunlugu",
+          hub: {
+            name: "TURKIYE Pazari",
+            coords: [39.0, 35.0],
+            detail: "Enerji, sanayi girdileri ve tuketim mallari bu noktalardan ulkeye dagilir.",
+          },
+          countries: [
+            {
+              name: "Ambarli Limani",
+              coords: [40.969, 28.676],
+              value: "Marmara'nin ana konteyner girisi",
+              rank: "Sanayi ve tuketim mallari ithalat odagi",
+              products: ["Elektronik", "Makine", "Konteyner yukleri", "Plastik hammaddeler"],
+            },
+            {
+              name: "Iskenderun Korfezi",
+              coords: [36.587, 36.173],
+              value: "Enerji ve metal ithalat gecidi",
+              rank: "Demir-celik ve enerji odagi",
+              products: ["Komur", "Demir cevheri", "Hurda metal", "Enerji urunleri"],
+            },
+            {
+              name: "Dilovasi - Korfez Hatlari",
+              coords: [40.787, 29.544],
+              value: "Sanayi girdisi ve kimya ithalat merkezi",
+              rank: "Marmara sanayi besleme noktasi",
+              products: ["Kimyasallar", "Ara mallari", "Metal girdileri", "Sanayi ekipmanlari"],
+            },
+            {
+              name: "Gurbulak - Iran",
+              coords: [39.507, 44.38],
+              value: "Dogu kara ticaret kapisi",
+              rank: "Iran ve Orta Asya baglantisi",
+              products: ["Petrokimya", "Tuketim mallari", "Ara mallari", "Lojistik gecis yukleri"],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "trade",
+      name: "Dis Ticaret",
+      description:
+        "2025-2026 resmi dis ticaret bultenleri temel alinmis; ulkeler, yonler ve one cikan urun gruplari birlikte gosterilmistir.",
+      items: [
+        {
+          id: "exports-feb-2026",
+          name: "Subat 2026 Ihracat Ortaklari",
+          view: "trade",
+          color: "#ffb703",
+          wiki: { lang: "en", title: "Containerization" },
+          summary:
+            "3 Mart 2026 tarihli Ticaret Bakanligi Subat 2026 veri bultenine gore en yuksek ihracat yapilan ulkeler.",
+          meta: "Ticaret Bakanligi Dis Ticaret Veri Bulteni | 3 Mart 2026",
+          hub: {
+            name: "TÃœRKÄ°YE",
+            coords: [39.0, 35.0],
+            detail: "Subat 2026 toplam ihracat: 21,065 milyar dolar.",
+          },
+          countries: [
+            {
+              name: "Almanya",
+              coords: [52.52, 13.405],
+              value: "1,855 milyar dolar",
+              rank: "1",
+              wiki: { lang: "en", title: "Germany" },
+              products: [
+                "Motorlu kara tasitlari ve yan sanayi",
+                "Makine ve mekanik cihazlar",
+                "Elektrikli cihazlar",
+                "Hazir giyim ve tekstil",
+                "Demir-celik mamulleri",
+              ],
+            },
+            {
+              name: "ABD",
+              coords: [38.9072, -77.0369],
+              value: "1,248 milyar dolar",
+              rank: "2",
+              wiki: { lang: "en", title: "United_States" },
+              products: [
+                "Mucevher ve kiymetli metaller",
+                "Rafine petrol urunleri",
+                "Makine ve turbin aksamlarÄ±",
+                "Hali ve yer kaplamalari",
+                "Otomotiv parca ve ekipmanlari",
+              ],
+            },
+            {
+              name: "Ingiltere",
+              coords: [51.5072, -0.1276],
+              value: "1,174 milyar dolar",
+              rank: "3",
+              wiki: { lang: "en", title: "United_Kingdom" },
+              products: [
+                "Otomotiv ve ticari araclar",
+                "Elektrikli makine ve cihazlar",
+                "Hazir giyim",
+                "Mekanik cihazlar",
+                "Beyaz esya ve dayanikli tuketim mallari",
+              ],
+            },
+          ],
+        },
+        {
+          id: "imports-feb-2026",
+          name: "Subat 2026 Ithalat Ortaklari",
+          view: "trade",
+          color: "#ef476f",
+          wiki: { lang: "en", title: "International_trade" },
+          summary:
+            "3 Mart 2026 tarihli Ticaret Bakanligi bulteninde en yuksek ithalat yapilan ulkeler.",
+          meta: "Ticaret Bakanligi Dis Ticaret Veri Bulteni | 3 Mart 2026",
+          hub: {
+            name: "TÃœRKÄ°YE",
+            coords: [39.0, 35.0],
+            detail: "Subat 2026 toplam ithalat: 30,271 milyar dolar.",
+          },
+          countries: [
+            {
+              name: "Cin",
+              coords: [39.9042, 116.4074],
+              value: "4,126 milyar dolar",
+              rank: "1",
+              wiki: { lang: "en", title: "China" },
+              products: [
+                "Elektrikli makine ve elektronik",
+                "Makine ve mekanik cihazlar",
+                "Demir-celik ve metal urunleri",
+                "Organik kimyasallar",
+                "Plastik ve ara sanayi girdileri",
+              ],
+            },
+            {
+              name: "Almanya",
+              coords: [52.52, 13.405],
+              value: "2,219 milyar dolar",
+              rank: "2",
+              wiki: { lang: "en", title: "Germany" },
+              products: [
+                "Sanayi makineleri",
+                "Motorlu tasitlar ve parcalari",
+                "Kimyasallar",
+                "Ilac ve tibbi urunler",
+                "Elektrik-elektronik ekipman",
+              ],
+            },
+            {
+              name: "Isvicre",
+              coords: [46.948, 7.4474],
+              value: "1,685 milyar dolar",
+              rank: "3",
+              wiki: { lang: "en", title: "Switzerland" },
+              products: [
+                "Altin ve kiymetli metaller",
+                "Ilac ve farmasotik urunler",
+                "Kimyasal maddeler",
+                "Hassas olcum ve saatcilik urunleri",
+              ],
+            },
+          ],
+        },
+        {
+          id: "trade-jan-2026",
+          name: "Ocak 2026 Ihracat-Ithalat Odagi",
+          view: "trade",
+          color: "#8ecae6",
+          wiki: { lang: "en", title: "Trade_route" },
+          summary:
+            "2 Subat 2026 tarihli resmi bultende ocak ayinin ilk 3 ihracat ve ilk 3 ithalat ulkeleri one cikiyor.",
+          meta: "Ticaret Bakanligi Dis Ticaret Veri Bulteni | 2 Subat 2026",
+          hub: {
+            name: "TÃœRKÄ°YE",
+            coords: [39.0, 35.0],
+            detail: "Ocak 2026 ihracat: 20,328 milyar dolar | ithalat: 28,681 milyar dolar.",
+          },
+          countries: [
+            {
+              name: "Almanya",
+              coords: [52.52, 13.405],
+              value: "Ihracat 1,780 milyar dolar",
+              rank: "Ocak ihracat #1",
+              wiki: { lang: "en", title: "Germany" },
+              products: [
+                "Otomotiv",
+                "Makine",
+                "Elektrikli cihazlar",
+                "Tekstil ve giyim",
+              ],
+            },
+            {
+              name: "ABD",
+              coords: [38.9072, -77.0369],
+              value: "Ihracat 1,224 milyar dolar | Ithalat 2,871 milyar dolar",
+              rank: "Ocak ihracat #2 | ithalat #3",
+              wiki: { lang: "en", title: "United_States" },
+              products: [
+                "Ihracatta mucevher, makina, hali ve otomotiv parcalari",
+                "Ithalatta LNG, havacilik ekipmani, pamuk ve sanayi girdileri",
+              ],
+            },
+            {
+              name: "Ingiltere",
+              coords: [51.5072, -0.1276],
+              value: "Ihracat 1,205 milyar dolar",
+              rank: "Ocak ihracat #3",
+              wiki: { lang: "en", title: "United_Kingdom" },
+              products: [
+                "Otomotiv",
+                "Elektrikli cihazlar",
+                "Hazir giyim",
+                "Beyaz esya",
+              ],
+            },
+            {
+              name: "Cin",
+              coords: [39.9042, 116.4074],
+              value: "Ithalat 4,283 milyar dolar",
+              rank: "Ocak ithalat #1",
+              wiki: { lang: "en", title: "China" },
+              products: [
+                "Elektronik",
+                "Makine",
+                "Kimya",
+                "Metal girdileri",
+              ],
+            },
+            {
+              name: "Rusya",
+              coords: [55.7558, 37.6173],
+              value: "Ithalat 2,942 milyar dolar",
+              rank: "Ocak ithalat #2",
+              wiki: { lang: "en", title: "Russia" },
+              products: [
+                "Dogal gaz",
+                "Ham petrol ve petrol urunleri",
+                "Komur",
+                "Tahillar ve enerji emtialari",
+              ],
+            },
+          ],
+        },
+        {
+          id: "bec-feb-2026",
+          name: "Subat 2026 Urun Gruplari",
+          color: "#06d6a0",
+          summary:
+            "BEC siniflamasina gore Subat 2026'da hem ihracatta hem ithalatta ara mallari agirligini korudu.",
+          meta: "Ticaret Bakanligi Dis Ticaret Veri Bulteni | 3 Mart 2026",
+          cities: [
+            { name: "Ara Mallari", coords: [39.0, 35.0], radius: 120000, detail: "Ihracat: 10,526 milyar dolar | Ithalat: 21,908 milyar dolar." },
+            { name: "Tuketim Mallari", coords: [41.01, 29.0], radius: 95000, detail: "Ihracat: 7,004 milyar dolar | Ithalat: 4,160 milyar dolar." },
+            { name: "Yatirim Mallari", coords: [39.93, 32.86], radius: 95000, detail: "Ihracat: 3,185 milyar dolar | Ithalat: 4,014 milyar dolar." },
+            { name: "Imalat Sanayi", coords: [40.76, 29.94], radius: 110000, detail: "Subat 2026 ihracat payi %93,8; ithalat payi %80,5." },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+    </script>
+    <script>
+function slugify(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "oge";
+}
+
+function normalizeCity(entry, fallbackColor) {
+  if (entry?.name && Array.isArray(entry.coords)) {
+    return entry;
+  }
+
+  if (entry?.isim && Array.isArray(entry.coords)) {
+    return {
+      name: entry.isim,
+      coords: entry.coords,
+      detail: entry.detay ?? entry.bolge ?? "",
+      color: entry.renk ?? fallbackColor,
+    };
+  }
+
+  return entry;
+}
+
+function normalizeItem(entry, categoryName) {
+  if (
+    entry?.name &&
+    (entry.cities || entry.route || entry.countries || entry.points || entry.view)
+  ) {
+    return {
+      ...entry,
+      id: entry.id ?? slugify(entry.name),
+    };
+  }
+
+  if (entry?.isim && Array.isArray(entry.coords)) {
+    return {
+      id: slugify(entry.isim),
+      name: entry.isim,
+      color: entry.renk ?? "#f4d35e",
+      summary: entry.bolge ?? categoryName,
+      meta: entry.bolge ?? "",
+      cities: [
+        {
+          name: entry.sehir ?? entry.isim,
+          coords: entry.coords,
+          detail: entry.detay ?? entry.bolge ?? "",
+        },
+      ],
+    };
+  }
+
+  if (entry?.isim && Array.isArray(entry.sehirler)) {
+    return {
+      id: slugify(entry.isim),
+      name: entry.isim,
+      color: entry.renk ?? "#f4d35e",
+      summary: entry.bolge ?? categoryName,
+      meta: entry.bolge ?? "",
+      cities: entry.sehirler.map((city) => normalizeCity(city, entry.renk ?? "#f4d35e")),
+    };
+  }
+
+  return entry;
+}
+
+function normalizeCategory(entry) {
+  if (entry?.id && entry?.items) {
+    return {
+      ...entry,
+      items: entry.items.map((item) => normalizeItem(item, entry.name)),
+    };
+  }
+
+  if (entry?.kategori && Array.isArray(entry.ogeler)) {
+    return {
+      id: slugify(entry.kategori),
+      name: entry.kategori,
+      description: entry.aciklama ?? `${entry.kategori} katmani`,
+      items: entry.ogeler.map((item) => normalizeItem(item, entry.kategori)),
+    };
+  }
+
+  return entry;
+}
+
+function normalizeData(source) {
+  const rawCategories = source.categories ?? source.kategoriler ?? [];
+  return {
+    categories: rawCategories.map((category) => normalizeCategory(category)),
+  };
+}
+
+const { categories } = normalizeData(window.GEOGRAPHY_DATA);
+
+const state = {
+  activeCategoryId: categories[0].id,
+  activeItemId: categories[0].items[0].id,
+};
+
+const categoryTabs = document.getElementById("categoryTabs");
+const tabsPrev = document.getElementById("tabsPrev");
+const tabsNext = document.getElementById("tabsNext");
+const itemList = document.getElementById("itemList");
+const activeCategoryTitle = document.getElementById("activeCategoryTitle");
+const activeCategoryDescription = document.getElementById(
+  "activeCategoryDescription",
+);
+const itemCountBadge = document.getElementById("itemCountBadge");
+const activeItemName = document.getElementById("activeItemName");
+const activeItemMeta = document.getElementById("activeItemMeta");
+const focusCities = document.getElementById("focusCities");
+const focusSummary = document.getElementById("focusSummary");
+const authGate = document.getElementById("authGate");
+const authForm = document.getElementById("authForm");
+const passwordInput = document.getElementById("passwordInput");
+const authError = document.getElementById("authError");
+const ACCESS_PASSWORD = "enveryahsi44";
+
+const defaultBounds = L.latLngBounds(
+  L.latLng(-10, -130),
+  L.latLng(70, 130),
+);
+
+const map = L.map("map", {
+  zoomControl: false,
+  minZoom: 2,
+  maxZoom: 12,
+}).fitBounds(defaultBounds);
+
+L.control.zoom({ position: "bottomright" }).addTo(map);
+
+L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    attribution:
+      '&copy; <a href="https://www.esri.com/">Esri</a> | Uydu goruntusu',
+  },
+).addTo(map);
+
+
+const markersLayer = L.layerGroup().addTo(map);
+const halosLayer = L.layerGroup().addTo(map);
+const linesLayer = L.layerGroup().addTo(map);
+
+let currentLegendShape = null;
+const wikiCache = new Map();
+
+function getActiveCategory() {
+  return categories.find((category) => category.id === state.activeCategoryId);
+}
+
+function getActiveItem() {
+  return getActiveCategory().items.find((item) => item.id === state.activeItemId);
+}
+
+function createPulseIcon(color) {
+  return L.divIcon({
+    className: "",
+    html: `
+      <div class="pulse-marker">
+        <span class="pulse-ring" style="background:${color};"></span>
+        <span class="pulse-ring delay" style="background:${color};"></span>
+        <span class="pulse-core" style="background:${color};"></span>
+      </div>
+    `,
+    iconSize: [18, 18],
+    iconAnchor: [9, 9],
+  });
+}
+
+function createRouteNodeIcon(color) {
+  return L.divIcon({
+    className: "",
+    html: `<div class="route-node" style="background:${color};"></div>`,
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
+  });
+}
+
+function createRouteLabelIcon(text, variant = "line") {
+  return L.divIcon({
+    className: "",
+    html: `<div class="route-label route-label-${variant}">${text}</div>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+  });
+}
+
+function renderMediaLinks(mediaLinks = []) {
+  if (!mediaLinks.length) {
+    return "";
+  }
+
+  const items = mediaLinks
+    .map((media) => {
+      const label = media.label ?? "Baglanti";
+      const kind = media.kind ? `<span class="popup-link-kind">${media.kind}</span>` : "";
+      return `
+        <a class="popup-link-card" href="${media.url}" target="_blank" rel="noreferrer noopener">
+          <strong>${label}</strong>
+          ${kind}
+        </a>
+      `;
+    })
+    .join("");
+
+  return `<div class="popup-links">${items}</div>`;
+}
+
+function popupHtml(title, body, extra = "", image = null, mediaLinks = []) {
+  const imageBlock = image
+    ? `
+      <figure class="popup-media">
+        <img src="${image.src}" alt="${image.alt ?? title}" loading="lazy" />
+        ${
+          image.credit
+            ? `<figcaption>${image.credit}</figcaption>`
+            : ""
+        }
+      </figure>
+    `
+    : "";
+
+  return `
+    <div class="info-popup">
+      <h3>${title}</h3>
+      ${imageBlock}
+      <p>${body}</p>
+      ${extra ? `<p>${extra}</p>` : ""}
+      ${renderMediaLinks(mediaLinks)}
+    </div>
+  `;
+}
+
+async function fetchWikiSummary(wiki) {
+  const key = `${wiki.lang ?? "en"}:${wiki.title}`;
+  if (wikiCache.has(key)) {
+    return wikiCache.get(key);
+  }
+
+  const response = await fetch(
+    `https://${wiki.lang ?? "en"}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wiki.title)}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Wikipedia fetch failed: ${response.status}`);
+  }
+
+  const data = await response.json();
+  wikiCache.set(key, data);
+  return data;
+}
+
+function bindSmartPopup(layer, {
+  title,
+  body,
+  extra = "",
+  image = null,
+  wiki = null,
+  mediaLinks = [],
+}) {
+  layer.bindPopup(popupHtml(title, body, extra, image, mediaLinks));
+
+  if (!wiki) {
+    return;
+  }
+
+  layer.on("popupopen", async () => {
+    try {
+      const summary = await fetchWikiSummary(wiki);
+      const dynamicImage =
+        image ??
+        (summary.thumbnail
+          ? {
+              src: summary.thumbnail.source,
+              alt: summary.title ?? title,
+              credit: `Gorsel: Wikipedia`,
+            }
+          : null);
+      layer.getPopup().setContent(
+        popupHtml(title, body, extra, dynamicImage, mediaLinks),
+      );
+    } catch (error) {
+      layer.getPopup().setContent(popupHtml(title, body, extra, image, mediaLinks));
+    }
+  });
+}
+
+function clearShape() {
+  if (currentLegendShape) {
+    map.removeLayer(currentLegendShape);
+    currentLegendShape = null;
+  }
+}
+
+function fitToBounds(bounds) {
+  if (!bounds.length) {
+    map.flyToBounds(defaultBounds, { duration: 1.2 });
+    return;
+  }
+
+  if (bounds.length === 1) {
+    map.flyTo(bounds[0], 7, { duration: 1.2 });
+    return;
+  }
+
+  map.flyToBounds(L.latLngBounds(bounds).pad(0.35), { duration: 1.5 });
+}
+
+function drawPointItem(item) {
+  const bounds = [];
+
+  item.cities.forEach((city) => {
+    const latLng = L.latLng(city.coords[0], city.coords[1]);
+    bounds.push(latLng);
+
+    L.circle(latLng, {
+      radius: city.radius ?? 52000,
+      color: item.color,
+      weight: 1.5,
+      opacity: 0.8,
+      fillColor: item.color,
+      fillOpacity: 0.1,
+    }).addTo(halosLayer);
+
+    const marker = L.marker(latLng, {
+      icon: createPulseIcon(item.color),
+      title: city.name,
+    })
+      .bindTooltip(city.name, {
+        direction: "top",
+        offset: [0, -12],
+      });
+
+    bindSmartPopup(marker, {
+      title: city.name,
+      body: city.detail ?? item.summary,
+      image: city.image ?? item.image ?? null,
+      wiki: city.wiki ?? item.wiki ?? null,
+      mediaLinks: city.mediaLinks ?? item.mediaLinks ?? [],
+    });
+
+    marker.addTo(markersLayer);
+  });
+
+  if (bounds.length >= 3) {
+    currentLegendShape = L.polygon(bounds, {
+      color: item.color,
+      weight: 1.2,
+      opacity: 0.55,
+      fillOpacity: 0.02,
+      dashArray: "8 8",
+    }).addTo(map);
+  } else if (bounds.length === 2) {
+    currentLegendShape = L.polyline(bounds, {
+      color: item.color,
+      weight: 2,
+      opacity: 0.55,
+      dashArray: "8 8",
+    }).addTo(map);
+  }
+
+  focusCities.textContent = item.cities.map((city) => city.name).join(", ");
+  focusSummary.textContent = item.summary;
+  fitToBounds(bounds);
+}
+
+function drawRouteItem(item) {
+  const routeBounds = item.route.map((coords) => L.latLng(coords[0], coords[1]));
+
+  L.polyline(routeBounds, {
+    color: item.color,
+    weight: 4,
+    opacity: 0.95,
+  }).addTo(linesLayer);
+
+  L.polyline(routeBounds, {
+    color: "#ffffff",
+    weight: 1.2,
+    opacity: 0.4,
+    dashArray: "8 10",
+  }).addTo(linesLayer);
+
+  const midPoint = routeBounds[Math.floor(routeBounds.length / 2)];
+  const startPoint = routeBounds[0];
+  const endPoint = routeBounds[routeBounds.length - 1];
+
+  L.marker(midPoint, {
+    icon: createRouteLabelIcon(item.routeLabel ?? item.name, "line"),
+    interactive: false,
+    keyboard: false,
+  }).addTo(linesLayer);
+
+  if (item.sourceLabel) {
+    L.marker(startPoint, {
+      icon: createRouteLabelIcon(`Kaynak: ${item.sourceLabel}`, "endpoint"),
+      interactive: false,
+      keyboard: false,
+    }).addTo(linesLayer);
+  }
+
+  if (item.targetLabel) {
+    L.marker(endPoint, {
+      icon: createRouteLabelIcon(`Hedef: ${item.targetLabel}`, "endpoint"),
+      interactive: false,
+      keyboard: false,
+    }).addTo(linesLayer);
+  }
+
+  item.stops.forEach((stop) => {
+    const latLng = L.latLng(stop.coords[0], stop.coords[1]);
+    routeBounds.push(latLng);
+
+    const marker = L.marker(latLng, {
+      icon: createRouteNodeIcon(item.color),
+      title: stop.name,
+    }).bindTooltip(stop.name, { direction: "top", offset: [0, -10] });
+
+    bindSmartPopup(marker, {
+      title: stop.name,
+      body: stop.detail ?? item.summary,
+      extra: stop.country ? `Ulke: ${stop.country}` : "",
+      image: stop.image ?? item.image ?? null,
+      wiki: stop.wiki ?? item.wiki ?? null,
+      mediaLinks: stop.mediaLinks ?? item.mediaLinks ?? [],
+    });
+
+    marker.addTo(markersLayer);
+  });
+
+  focusCities.textContent = item.stops.map((stop) => stop.name).join(" -> ");
+  focusSummary.textContent = item.summary;
+  fitToBounds(routeBounds);
+}
+
+function drawTradeItem(item) {
+  const bounds = [];
+  const hub = L.latLng(item.hub.coords[0], item.hub.coords[1]);
+  bounds.push(hub);
+
+  L.circle(hub, {
+    radius: 90000,
+    color: item.color,
+    weight: 2,
+    opacity: 0.8,
+    fillColor: item.color,
+    fillOpacity: 0.12,
+  }).addTo(halosLayer);
+
+  const hubMarker = L.marker(hub, {
+    icon: createRouteNodeIcon(item.color),
+    title: item.hub.name,
+  });
+
+  bindSmartPopup(hubMarker, {
+    title: item.hub.name,
+    body: item.hub.detail,
+    image: item.image ?? null,
+    wiki: item.hub.wiki ?? null,
+    mediaLinks: item.hub.mediaLinks ?? item.mediaLinks ?? [],
+  });
+
+  hubMarker.addTo(markersLayer);
+
+  item.countries.forEach((country) => {
+    const latLng = L.latLng(country.coords[0], country.coords[1]);
+    bounds.push(latLng);
+
+    L.polyline([hub, latLng], {
+      color: item.color,
+      weight: 2.5,
+      opacity: 0.85,
+      dashArray: "10 10",
+    }).addTo(linesLayer);
+
+    L.circle(latLng, {
+      radius: country.radius ?? 80000,
+      color: item.color,
+      weight: 1.5,
+      opacity: 0.75,
+      fillColor: item.color,
+      fillOpacity: 0.12,
+    }).addTo(halosLayer);
+
+    const productList = country.products
+      .map((product) => `- ${product}`)
+      .join("<br />");
+
+    const marker = L.marker(latLng, {
+      icon: createRouteNodeIcon(item.color),
+      title: country.name,
+    }).bindTooltip(country.name, { direction: "top", offset: [0, -10] });
+
+    bindSmartPopup(marker, {
+      title: country.name,
+      body: `${country.value}${country.rank ? ` | Sira: ${country.rank}` : ""}`,
+      extra: productList,
+      image: country.image ?? item.image ?? null,
+      wiki: country.wiki ?? null,
+      mediaLinks: country.mediaLinks ?? item.mediaLinks ?? [],
+    });
+
+    marker.addTo(markersLayer);
+  });
+
+  focusCities.textContent = item.countries.map((country) => country.name).join(", ");
+  focusSummary.textContent = item.summary;
+  fitToBounds(bounds);
+}
+
+function drawHeatItem(item) {
+  const bounds = [];
+
+  item.points.forEach((point) => {
+    const latLng = L.latLng(point.coords[0], point.coords[1]);
+    bounds.push(latLng);
+
+    const intensity = point.intensity ?? 0.5;
+    const radius = point.radius ?? (45000 + intensity * 125000);
+    const fillOpacity = Math.min(0.18 + intensity * 0.22, 0.44);
+
+    L.circle(latLng, {
+      radius,
+      color: point.strokeColor ?? item.color,
+      weight: 1,
+      opacity: 0.35,
+      fillColor: point.color ?? item.color,
+      fillOpacity,
+    }).addTo(halosLayer);
+
+    const marker = L.circleMarker(latLng, {
+      radius: 6 + intensity * 10,
+      color: "#ffffff",
+      weight: 1.2,
+      fillColor: point.color ?? item.color,
+      fillOpacity: 0.9,
+    }).bindTooltip(point.name, { direction: "top", offset: [0, -8] });
+
+    bindSmartPopup(marker, {
+      title: point.name,
+      body: point.detail ?? item.summary,
+      extra: point.extra ?? "",
+      image: point.image ?? item.image ?? null,
+      wiki: point.wiki ?? item.wiki ?? null,
+      mediaLinks: point.mediaLinks ?? item.mediaLinks ?? [],
+    });
+
+    marker.addTo(markersLayer);
+  });
+
+  focusCities.textContent = item.points.map((point) => point.name).join(", ");
+  focusSummary.textContent = item.summary;
+  fitToBounds(bounds);
+}
+
+function drawFocus(item) {
+  markersLayer.clearLayers();
+  halosLayer.clearLayers();
+  linesLayer.clearLayers();
+  clearShape();
+
+  if (item.view === "route") {
+    drawRouteItem(item);
+    return;
+  }
+
+  if (item.view === "trade") {
+    drawTradeItem(item);
+    return;
+  }
+
+  if (item.view === "heat") {
+    drawHeatItem(item);
+    return;
+  }
+
+  drawPointItem(item);
+}
+
+function renderTabs() {
+  categoryTabs.innerHTML = "";
+
+  categories.forEach((category) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `tab-button ${
+      category.id === state.activeCategoryId ? "active" : ""
+    }`;
+    button.setAttribute("role", "tab");
+    button.textContent = category.name;
+    button.addEventListener("click", () => {
+      state.activeCategoryId = category.id;
+      state.activeItemId = category.items[0].id;
+      render();
+    });
+    categoryTabs.appendChild(button);
+  });
+}
+
+function renderItems() {
+  const category = getActiveCategory();
+
+  activeCategoryTitle.textContent = category.name;
+  activeCategoryDescription.textContent = category.description;
+  itemCountBadge.textContent = `${category.items.length} oge`;
+  itemList.innerHTML = "";
+
+  category.items.forEach((item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `item-button ${
+      item.id === state.activeItemId ? "active" : ""
+    }`;
+    button.innerHTML = `
+      <span class="item-name">${item.name}</span>
+      <span class="item-meta">
+        <span>${item.summary}</span>
+        <span class="color-chip" style="background:${item.color};"></span>
+      </span>
+    `;
+    button.addEventListener("click", () => {
+      state.activeItemId = item.id;
+      render();
+    });
+    itemList.appendChild(button);
+  });
+}
+
+function renderDetails() {
+  const item = getActiveItem();
+  activeItemName.textContent = item.name;
+  activeItemMeta.textContent = item.meta ?? "";
+  drawFocus(item);
+}
+
+function render() {
+  renderTabs();
+  renderItems();
+  renderDetails();
+}
+
+function unlockApp() {
+  authGate.classList.add("hidden");
+  setTimeout(() => {
+    map.invalidateSize();
+  }, 120);
+}
+
+function setupAuthUnused() {
+  authForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (passwordInput.value === ACCESS_PASSWORD) {
+      authError.textContent = "";
+      unlockApp();
+      return;
+    }
+
+    authError.textContent = "Sifre hatali.";
+    passwordInput.select();
+  });
+}
+
+if (tabsPrev && tabsNext) {
+  tabsPrev.addEventListener("click", () => {
+    categoryTabs.scrollBy({ left: -220, behavior: "smooth" });
+  });
+
+  tabsNext.addEventListener("click", () => {
+    categoryTabs.scrollBy({ left: 220, behavior: "smooth" });
+  });
+}
+
+render();
+
+    </script>
+  </body>
+</html>
